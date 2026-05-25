@@ -16,25 +16,33 @@ import teacherRoutes from './routes/teacherRoutes.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const normalizeOrigin = (url) => (url ? url.replace(/\/$/, '') : null);
+
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  'https://smart-attendence-omega.vercel.app',
   'http://localhost:5173',
   'http://localhost:4173',
   'http://127.0.0.1:5173',
-].filter(Boolean);
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
+      if (!origin) return callback(null, true);
+      const requestOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.includes(requestOrigin)) {
+        callback(null, origin);
       } else {
-        callback(null, allowedOrigins[0] || true);
+        callback(new Error(`CORS blocked for origin: ${origin}`));
       }
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204,
   })
 );
 
