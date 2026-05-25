@@ -21,6 +21,8 @@ export const FaceCamera = memo(function FaceCamera({
   confidence = 0,
   studentName,
   modelsLoading,
+  modelsError,
+  cameraError,
   canvasRef,
 }) {
   const overlayRef = useRef(null);
@@ -81,16 +83,29 @@ export const FaceCamera = memo(function FaceCamera({
             style={{ transform: 'scaleX(-1)' }}
           />
 
-          {!active && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10">
-              <p className="text-white/50 text-sm">Camera inactive</p>
+          {!active && !cameraError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 z-10 gap-2 px-6 text-center">
+              <p className="text-white/50 text-sm">Starting camera… Allow permission if asked</p>
             </div>
           )}
 
-          {modelsLoading && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-30 gap-3">
-              <Loader2 className="w-10 h-10 text-purple-400 animate-spin" />
-              <p className="text-sm text-purple-300">Loading AI neural networks…</p>
+          {cameraError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-950/80 z-30 gap-2 px-6 text-center">
+              <AlertCircle className="w-10 h-10 text-red-400" />
+              <p className="text-sm text-red-200">{cameraError}</p>
+            </div>
+          )}
+
+          {modelsLoading && active && (
+            <div className="absolute top-3 right-3 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 border border-purple-500/40">
+              <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
+              <p className="text-xs text-purple-300">Loading AI…</p>
+            </div>
+          )}
+
+          {modelsError && !modelsLoading && (
+            <div className="absolute bottom-3 left-3 right-3 z-30 px-3 py-2 rounded-lg bg-amber-500/20 border border-amber-500/40 text-xs text-amber-200 text-center">
+              {modelsError}
             </div>
           )}
         </div>

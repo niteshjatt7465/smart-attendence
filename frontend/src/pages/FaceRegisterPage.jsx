@@ -17,8 +17,12 @@ export default function FaceRegisterPage() {
   const [samples, setSamples] = useState([]);
   const [status, setStatus] = useState('idle');
   const canvasRef = useRef(null);
-  const { videoRef, active, start, stop } = useWebcam();
-  const { modelsLoaded, loading: modelsLoading, getDescriptor } = useFaceApi();
+  const { videoRef, active, error: cameraError, starting, start, stop } = useWebcam({ autoStart: true });
+  const { modelsLoaded, loading: modelsLoading, error: modelsError, getDescriptor } = useFaceApi();
+
+  useEffect(() => {
+    if (cameraError) toast.error(cameraError, { duration: 6000 });
+  }, [cameraError]);
 
   useEffect(() => {
     getStudents().then(({ data }) => {
@@ -84,20 +88,30 @@ export default function FaceRegisterPage() {
             active={active}
             status={modelsLoading ? 'loading' : status}
             modelsLoading={modelsLoading}
+            modelsError={modelsError}
+            cameraError={cameraError}
             studentName={selected?.name}
           />
           <div className="flex flex-wrap gap-3 mt-4 justify-center">
             {!active ? (
-              <Button onClick={start} disabled={!modelsLoaded}><Camera className="w-4 h-4" /> Start Camera</Button>
+              <Button onClick={start} disabled={starting}>
+                <Camera className="w-4 h-4" />
+                {starting ? 'Starting…' : cameraError ? 'Retry Camera' : 'Start Camera'}
+              </Button>
             ) : (
               <>
-                <Button onClick={captureSample} disabled={!modelsLoaded}><Camera className="w-4 h-4" /> Capture Sample</Button>
+                <Button onClick={captureSample} disabled={!modelsLoaded}>
+                  <Camera className="w-4 h-4" /> Capture Sample
+                </Button>
                 <Button variant="outline" onClick={() => setSamples([])}><RotateCcw className="w-4 h-4" /> Reset</Button>
                 <Button onClick={stop} variant="ghost">Stop</Button>
                 <Button onClick={handleSave} disabled={samples.length < 1}><Save className="w-4 h-4" /> Save ({samples.length})</Button>
               </>
             )}
           </div>
+          {!modelsLoaded && !modelsLoading && (
+            <p className="text-center text-xs text-amber-400 mt-2">AI models still loading — wait before capturing face</p>
+          )}
         </div>
 
         <Card>

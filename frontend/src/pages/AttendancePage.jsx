@@ -23,8 +23,12 @@ export default function AttendancePage() {
   const canvasRef = useRef(null);
   const lastMatchRef = useRef(null);
   const cooldownRef = useRef(false);
-  const { videoRef, active, start, stop } = useWebcam();
-  const { modelsLoaded, loading: modelsLoading, buildMatcher, detectFace, matchFace } = useFaceApi();
+  const { videoRef, active, error: cameraError, starting, start, stop } = useWebcam({ autoStart: true });
+  const { modelsLoaded, loading: modelsLoading, error: modelsError, buildMatcher, detectFace, matchFace } = useFaceApi();
+
+  useEffect(() => {
+    if (cameraError) toast.error(cameraError, { duration: 6000 });
+  }, [cameraError]);
 
   useEffect(() => {
     getFaceData()
@@ -99,7 +103,17 @@ export default function AttendancePage() {
 
   const toggleScan = async () => {
     if (!scanning) {
-      if (!active) await start();
+      if (!active) {
+        await start();
+        if (!videoRef.current?.srcObject) {
+          toast.error('Camera not ready. Allow permission and try again.');
+          return;
+        }
+      }
+      if (!modelsLoaded) {
+        toast.error('AI models still loading. Wait a few seconds.');
+        return;
+      }
       if (!students.length) {
         toast.error('No registered faces. Register students first.');
         return;
@@ -109,7 +123,6 @@ export default function AttendancePage() {
     } else {
       setScanning(false);
       setStatus('idle');
-      stop();
     }
   };
 
@@ -135,13 +148,21 @@ export default function AttendancePage() {
             confidence={confidence}
             studentName={studentName}
             modelsLoading={modelsLoading}
+            modelsError={modelsError}
+            cameraError={cameraError}
           />
 
-          <div className="flex gap-3 justify-center">
-            <Button onClick={toggleScan} size="lg" disabled={!modelsLoaded || !subject}>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Button onClick={toggleScan} size="lg" disabled={!subject || (!modelsLoaded && !scanning)}>
               {scanning ? <><Square className="w-4 h-4" /> Stop Scanning</> : <><Play className="w-4 h-4" /> Start Live Scan</>}
             </Button>
-            {!scanning && active && <Button variant="outline" onClick={stop}>Stop Camera</Button>}
+            {!active ? (
+              <Button variant="outline" onClick={start} disabled={starting}>
+                {starting ? 'Starting…' : cameraError ? 'Retry Camera' : 'Start Camera'}
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={stop}>Stop Camera</Button>
+            )}
           </div>
         </div>
 
