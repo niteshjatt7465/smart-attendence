@@ -71,7 +71,7 @@ export function useFaceApi() {
       return faceapi
         .detectSingleFace(
           video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 })
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 })
         )
         .withFaceLandmarks()
         .withFaceDescriptor();

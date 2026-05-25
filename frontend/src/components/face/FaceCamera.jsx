@@ -1,5 +1,4 @@
 import { useEffect, useRef, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Scan, UserCheck, AlertCircle, Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
@@ -46,12 +45,7 @@ export const FaceCamera = memo(function FaceCamera({
 
   return (
     <div className="relative w-full max-w-2xl mx-auto">
-      <motion.div
-        className="relative rounded-2xl overflow-hidden border-2 border-blue-500/30 neon-glow-blue"
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        style={{ perspective: '1000px' }}
-      >
+      <div className="relative rounded-2xl overflow-hidden border-2 border-blue-500/30 neon-glow-blue">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/10 pointer-events-none z-10" />
 
         {/* Corner brackets */}
@@ -110,25 +104,16 @@ export const FaceCamera = memo(function FaceCamera({
           )}
         </div>
 
-        {/* Face detection box overlay */}
-        <AnimatePresence>
-          {(status === 'detected' || status === 'matched' || status === 'marked') && (
-            <motion.div
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-56 border-2 border-cyan-400/80 rounded-lg z-20 pointer-events-none"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              style={{ boxShadow: '0 0 30px rgba(6,182,212,0.4), inset 0 0 20px rgba(6,182,212,0.1)' }}
-            />
-          )}
-        </AnimatePresence>
-      </motion.div>
+        {(status === 'detected' || status === 'matched' || status === 'marked') && (
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-56 border-2 border-cyan-400/80 rounded-lg z-20 pointer-events-none"
+            style={{ boxShadow: '0 0 20px rgba(6,182,212,0.35)' }}
+          />
+        )}
+      </div>
 
       {/* Status bar */}
-      <motion.div
-        className="mt-4 glass-panel rounded-xl p-4 flex items-center gap-4"
-        layout
-      >
+      <div className="mt-4 glass-panel rounded-xl p-4 flex items-center gap-4">
         <div className={`p-2 rounded-lg bg-white/5 ${config.color}`}>
           <Icon className={`w-5 h-5 ${status === 'loading' || status === 'scanning' ? 'animate-spin' : ''}`} />
         </div>
@@ -142,7 +127,7 @@ export const FaceCamera = memo(function FaceCamera({
             <p className="text-lg font-display text-cyan-400">{confidence}%</p>
           </div>
         )}
-      </motion.div>
+      </div>
 
       {confidence > 0 && (
         <div className="mt-2">

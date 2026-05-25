@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Shield, GraduationCap, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { seedUsers } from '@/services/authService';
-import { ParticleBackground } from '@/components/effects/ParticleBackground';
+import { LightBackground } from '@/components/effects/LightBackground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,14 +49,9 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen animated-gradient flex items-center justify-center p-4">
-      <ParticleBackground />
+      <LightBackground />
 
-      <motion.div
-        className="relative z-10 w-full max-w-md"
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
+      <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center neon-glow-blue">
@@ -114,7 +108,7 @@ export default function LoginPage() {
             </Button>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 }

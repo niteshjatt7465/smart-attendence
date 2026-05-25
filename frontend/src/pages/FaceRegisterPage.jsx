@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Camera, Save, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getStudents, registerFace } from '@/services/studentService';
@@ -75,10 +74,10 @@ export default function FaceRegisterPage() {
 
   return (
     <div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+      <div className="mb-8">
         <h1 className="text-3xl font-display font-bold neon-text">Face Registration</h1>
         <p className="text-white/50 mt-1">Capture multiple samples for accurate AI matching</p>
-      </motion.div>
+      </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">

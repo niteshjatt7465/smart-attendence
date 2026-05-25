@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, ScanFace, Brain, Shield, Zap } from 'lucide-react';
-import { ParticleBackground } from '@/components/effects/ParticleBackground';
+import { LightBackground } from '@/components/effects/LightBackground';
 import { Button } from '@/components/ui/button';
 
 const features = [
@@ -14,7 +14,7 @@ const features = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen animated-gradient overflow-hidden">
-      <ParticleBackground />
+      <LightBackground />
 
       <nav className="relative z-10 flex items-center justify-between px-6 lg:px-12 py-6">
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3">

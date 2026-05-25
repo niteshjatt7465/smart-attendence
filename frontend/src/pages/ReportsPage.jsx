@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { FileDown, FileSpreadsheet, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { getDailyReport } from '@/services/attendanceService';
@@ -63,10 +62,10 @@ export default function ReportsPage() {
 
   return (
     <div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+      <div className="mb-8">
         <h1 className="text-3xl font-display font-bold neon-text">Reports</h1>
         <p className="text-white/50 mt-1">Daily, monthly & exportable attendance data</p>
-      </motion.div>
+      </div>
 
       <Card className="mb-6">
         <CardContent className="pt-6">

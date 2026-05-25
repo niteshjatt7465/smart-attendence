@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Pencil, Trash2, User, ScanFace } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -76,14 +75,9 @@ export default function StudentsPage() {
         <div className="flex justify-center py-20"><div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {students.map((s, i) => (
-            <motion.div
-              key={s._id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <Card className="overflow-hidden card-3d group">
+          {students.map((s) => (
+            <div key={s._id}>
+              <Card className="overflow-hidden group">
                 <div className="h-24 bg-gradient-to-br from-blue-600/30 to-purple-600/20 relative">
                   <div className="absolute -bottom-8 left-6 w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xl font-bold border-4 border-[#050508] shadow-xl">
                     {s.image ? <img src={s.image} alt="" className="w-full h-full object-cover rounded-xl" /> : s.name?.[0]}
@@ -106,7 +100,7 @@ export default function StudentsPage() {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           ))}
           {!students.length && (
             <Card className="col-span-full p-12 text-center text-white/40">
@@ -117,19 +111,9 @@ export default function StudentsPage() {
         </div>
       )}
 
-      <AnimatePresence>
-        {modal && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              className="glass-panel rounded-2xl p-6 w-full max-w-md border border-white/10"
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-            >
+      {modal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+          <div className="glass-panel rounded-2xl p-6 w-full max-w-md border border-white/10">
               <h2 className="text-xl font-bold mb-4">{modal === 'create' ? 'Add Student' : 'Edit Student'}</h2>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="mt-1" /></div>
@@ -141,10 +125,9 @@ export default function StudentsPage() {
                   <Button type="button" variant="outline" onClick={() => setModal(null)}>Cancel</Button>
                 </div>
               </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Users,
@@ -44,12 +43,11 @@ export function Sidebar({ mobileOpen, onClose }) {
       {mobileOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 lg:hidden" onClick={onClose} />
       )}
-      <motion.aside
+      <aside
         className={cn(
-          'fixed lg:sticky top-0 left-0 z-50 h-screen w-64 glass-panel border-r border-white/10 flex flex-col p-4',
+          'fixed lg:sticky top-0 left-0 z-50 h-screen w-64 glass-panel border-r border-white/10 flex flex-col p-4 transition-transform duration-300',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
-        initial={false}
       >
         <div className="flex items-center gap-3 px-2 py-4 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center neon-glow-blue">
@@ -94,7 +92,7 @@ export function Sidebar({ mobileOpen, onClose }) {
             Logout
           </button>
         </div>
-      </motion.aside>
+      </aside>
     </>
   );
 }
