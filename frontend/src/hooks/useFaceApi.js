@@ -6,7 +6,13 @@ const MODEL_SOURCES = [
   'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights',
 ];
 
-const MATCH_THRESHOLD = 0.45;
+/** face-api default is 0.6 — slightly relaxed for webcam lighting differences */
+const MATCH_THRESHOLD = 0.58;
+
+const DETECTOR_OPTIONS = new faceapi.TinyFaceDetectorOptions({
+  inputSize: 320,
+  scoreThreshold: 0.4,
+});
 
 async function loadModelsFromUri(baseUrl) {
   await Promise.all([
@@ -16,11 +22,18 @@ async function loadModelsFromUri(baseUrl) {
   ]);
 }
 
+function normalizeDescriptor(d) {
+  if (!d) return null;
+  const arr = d instanceof Float32Array ? Array.from(d) : Array.isArray(d) ? d : null;
+  if (!arr || arr.length < 128) return null;
+  return new Float32Array(arr.slice(0, 128));
+}
+
 export function useFaceApi() {
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const labeledDescriptors = useRef(null);
+  const registryRef = useRef([]);
 
   useEffect(() => {
     let mounted = true;
@@ -51,28 +64,30 @@ export function useFaceApi() {
 
   const buildMatcher = useCallback((students) => {
     if (!students?.length) {
-      labeledDescriptors.current = null;
-      return null;
+      registryRef.current = [];
+      return [];
     }
-    const labeled = students
+
+    const registry = students
       .filter((s) => s.faceDescriptors?.length)
       .map((s) => {
-        const descriptors = s.faceDescriptors.map((d) => new Float32Array(d));
-        return new faceapi.LabeledFaceDescriptors(s._id, descriptors);
-      });
-    if (!labeled.length) return null;
-    labeledDescriptors.current = new faceapi.FaceMatcher(labeled, MATCH_THRESHOLD);
-    return labeledDescriptors.current;
+        const id = String(s._id);
+        const descriptors = s.faceDescriptors
+          .map(normalizeDescriptor)
+          .filter(Boolean);
+        return { id, name: s.name, descriptors };
+      })
+      .filter((entry) => entry.descriptors.length > 0);
+
+    registryRef.current = registry;
+    return registry;
   }, []);
 
   const detectFace = useCallback(
     async (video) => {
       if (!modelsLoaded || !video || video.readyState < 2) return null;
       return faceapi
-        .detectSingleFace(
-          video,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 })
-        )
+        .detectSingleFace(video, DETECTOR_OPTIONS)
         .withFaceLandmarks()
         .withFaceDescriptor();
     },
@@ -87,14 +102,43 @@ export function useFaceApi() {
     [detectFace]
   );
 
+  /** Compare live face against every stored sample — most reliable for our DB format */
   const matchFace = useCallback((descriptor) => {
-    if (!labeledDescriptors.current || !descriptor) return null;
-    const match = labeledDescriptors.current.findBestMatch(descriptor);
-    if (match.label === 'unknown' || match.distance > MATCH_THRESHOLD) return null;
+    const query = normalizeDescriptor(descriptor);
+    if (!query || !registryRef.current.length) {
+      return { matched: false, closestDistance: null };
+    }
+
+    let best = { studentId: null, distance: Infinity, name: '' };
+
+    for (const entry of registryRef.current) {
+      for (const stored of entry.descriptors) {
+        const distance = faceapi.euclideanDistance(query, stored);
+        if (distance < best.distance) {
+          best = { studentId: entry.id, distance, name: entry.name };
+        }
+      }
+    }
+
+    const confidence = Math.max(
+      0,
+      Math.min(100, Math.round((1 - best.distance / MATCH_THRESHOLD) * 100))
+    );
+
+    if (!best.studentId || best.distance > MATCH_THRESHOLD) {
+      return {
+        matched: false,
+        closestDistance: best.distance,
+        closestName: best.name,
+      };
+    }
+
     return {
-      studentId: match.label,
-      distance: match.distance,
-      confidence: Math.round((1 - match.distance) * 100),
+      matched: true,
+      studentId: best.studentId,
+      distance: best.distance,
+      confidence,
+      name: best.name,
     };
   }, []);
 
@@ -108,7 +152,7 @@ export function useFaceApi() {
     detectFace,
     getDescriptor,
     matchFace,
-    euclideanDistance,
     MATCH_THRESHOLD,
+    registeredCount: () => registryRef.current.length,
   };
 }

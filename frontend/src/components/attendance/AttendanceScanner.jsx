@@ -2,32 +2,35 @@ import { memo, useState, useCallback, useRef, useEffect } from 'react';
 import { Play, Square } from 'lucide-react';
 import { toast } from 'sonner';
 import { markAttendance } from '@/services/attendanceService';
-import { useFaceApi } from '@/hooks/useFaceApi';
 import { useWebcam } from '@/hooks/useWebcam';
 import { useFaceScan } from '@/hooks/useFaceScan';
 import { FaceCamera } from '@/components/face/FaceCamera';
 import { Button } from '@/components/ui/button';
 
-/** Isolated scanner — parent inputs won't lag while scanning */
+/**
+ * Uses parent's useFaceApi instance so buildMatcher + matchFace share the same registry.
+ */
 export const AttendanceScanner = memo(function AttendanceScanner({
   subject,
   students,
   modelsLoaded,
   modelsLoading,
   modelsError,
+  detectFace,
+  matchFace,
 }) {
   const [status, setStatus] = useState('idle');
   const [confidence, setConfidence] = useState(0);
   const [studentName, setStudentName] = useState('');
   const [scanning, setScanning] = useState(false);
   const [recentMarks, setRecentMarks] = useState([]);
+  const [lastDistance, setLastDistance] = useState(null);
   const canvasRef = useRef(null);
   const cooldownRef = useRef(false);
 
   const { videoRef, active, error: cameraError, starting, start, stop } = useWebcam({
     autoStart: true,
   });
-  const { detectFace, matchFace } = useFaceApi();
 
   useEffect(() => {
     if (cameraError) toast.error(cameraError, { duration: 5000 });
@@ -72,6 +75,7 @@ export const AttendanceScanner = memo(function AttendanceScanner({
     if (extra) {
       setStudentName(extra.name ?? '');
       setConfidence(extra.confidence ?? 0);
+      if (extra.distance != null) setLastDistance(extra.distance);
     }
   }, []);
 
@@ -102,12 +106,13 @@ export const AttendanceScanner = memo(function AttendanceScanner({
         return;
       }
       if (!students.length) {
-        toast.error('Register faces first');
+        toast.error('No faces registered. Go to Face Register and capture 3+ samples, then Save.');
         return;
       }
       resetMatch();
       setScanning(true);
       setStatus('scanning');
+      toast.info(`Scanning ${students.length} registered face(s)…`);
     } else {
       setScanning(false);
       setStatus('idle');
@@ -128,6 +133,11 @@ export const AttendanceScanner = memo(function AttendanceScanner({
         modelsError={modelsError}
         cameraError={cameraError}
       />
+      {scanning && lastDistance != null && status === 'unknown' && (
+        <p className="text-center text-xs text-amber-400/90 mt-2">
+          Closest match distance: {lastDistance.toFixed(3)} (need ≤ 0.58) — re-register face with better lighting
+        </p>
+      )}
       <div className="flex flex-wrap gap-3 justify-center mt-4">
         <Button onClick={toggleScan} size="lg" disabled={!modelsLoaded && !scanning}>
           {scanning ? (

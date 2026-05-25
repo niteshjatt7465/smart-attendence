@@ -46,8 +46,8 @@ export default function FaceRegisterPage() {
   }, [videoRef, modelsLoaded, getDescriptor, samples.length]);
 
   const handleSave = async () => {
-    if (!selectedId || samples.length < 1) {
-      toast.error('Capture at least 1 face sample');
+    if (!selectedId || samples.length < 2) {
+      toast.error('Capture at least 2–3 face samples (different angles)');
       return;
     }
     try {
@@ -104,7 +104,7 @@ export default function FaceRegisterPage() {
                 </Button>
                 <Button variant="outline" onClick={() => setSamples([])}><RotateCcw className="w-4 h-4" /> Reset</Button>
                 <Button onClick={stop} variant="ghost">Stop</Button>
-                <Button onClick={handleSave} disabled={samples.length < 1}><Save className="w-4 h-4" /> Save ({samples.length})</Button>
+                <Button onClick={handleSave} disabled={samples.length < 2}><Save className="w-4 h-4" /> Save ({samples.length})</Button>
               </>
             )}
           </div>

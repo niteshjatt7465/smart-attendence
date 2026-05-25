@@ -10,13 +10,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 export default function AttendancePage() {
   const [subject, setSubject] = useState('Computer Science');
   const [students, setStudents] = useState([]);
-  const { modelsLoaded, loading: modelsLoading, error: modelsError, buildMatcher } = useFaceApi();
+  const faceApi = useFaceApi();
+  const { modelsLoaded, loading: modelsLoading, error: modelsError, buildMatcher, detectFace, matchFace } =
+    faceApi;
 
   useEffect(() => {
     getFaceData()
       .then(({ data }) => {
         setStudents(data.data);
-        buildMatcher(data.data);
+        const count = buildMatcher(data.data);
+        if (!count?.length) {
+          toast.warning('No face data found. Register faces first (3+ samples per student).');
+        }
       })
       .catch(() => toast.error('Failed to load face data'));
   }, [buildMatcher]);
@@ -28,8 +33,10 @@ export default function AttendancePage() {
       modelsLoaded,
       modelsLoading,
       modelsError,
+      detectFace,
+      matchFace,
     }),
-    [subject, students, modelsLoaded, modelsLoading, modelsError]
+    [subject, students, modelsLoaded, modelsLoading, modelsError, detectFace, matchFace]
   );
 
   return (

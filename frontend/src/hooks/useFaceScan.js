@@ -1,10 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-const SCAN_INTERVAL_MS = 600;
+const SCAN_INTERVAL_MS = 500;
 
-/**
- * Throttled face scan — ~1.6 scans/sec instead of 60/sec (prevents UI freeze & input lag).
- */
 export function useFaceScan({
   enabled,
   videoRef,
@@ -19,6 +16,7 @@ export function useFaceScan({
 }) {
   const lastMatchRef = useRef(null);
   const statusRef = useRef('idle');
+  const unknownCountRef = useRef(0);
 
   useEffect(() => {
     if (!enabled || !active || !modelsLoaded) return;
@@ -26,6 +24,12 @@ export function useFaceScan({
     let busy = false;
 
     const emit = (status, extra) => {
+      if (status === 'unknown') {
+        unknownCountRef.current += 1;
+        if (unknownCountRef.current % 4 !== 0 && statusRef.current === 'unknown') return;
+      } else {
+        unknownCountRef.current = 0;
+      }
       if (statusRef.current === status && !extra) return;
       statusRef.current = status;
       onStatusChange(status, extra);
@@ -46,21 +50,33 @@ export function useFaceScan({
           return;
         }
 
-        const match = matchFace(detection.descriptor);
-        if (match) {
-          const student = students.find((s) => s._id === match.studentId);
+        const result = matchFace(detection.descriptor);
+        if (result?.matched) {
+          const student = students.find((s) => String(s._id) === String(result.studentId));
           if (
             student &&
-            lastMatchRef.current !== match.studentId &&
+            lastMatchRef.current !== result.studentId &&
             !cooldownRef.current
           ) {
-            lastMatchRef.current = match.studentId;
-            emit('matched', { name: student.name, confidence: match.confidence });
-            await onMark(match.studentId, student.name, match.confidence);
+            lastMatchRef.current = result.studentId;
+            emit('matched', {
+              name: student.name,
+              confidence: result.confidence,
+              distance: result.distance,
+            });
+            await onMark(result.studentId, student.name, result.confidence);
             return;
           }
+          emit('detected', {
+            name: student?.name || result.name,
+            confidence: result.confidence,
+          });
         } else {
-          emit('unknown', { name: '', confidence: 0 });
+          emit('unknown', {
+            name: '',
+            confidence: 0,
+            distance: result?.closestDistance ?? null,
+          });
         }
       } finally {
         busy = false;
@@ -88,6 +104,7 @@ export function useFaceScan({
     resetMatch: () => {
       lastMatchRef.current = null;
       statusRef.current = 'idle';
+      unknownCountRef.current = 0;
     },
   };
 }
