@@ -1,6 +1,12 @@
 import Attendance from '../models/Attendance.js';
 import Student from '../models/Student.js';
-import { getToday, getCurrentTime } from '../utils/dateHelpers.js';
+import { getToday, getCurrentTime, formatTimeIST } from '../utils/dateHelpers.js';
+
+const enrichAttendance = (doc) => {
+  const obj = doc.toObject ? doc.toObject() : { ...doc };
+  if (obj.markedAt) obj.time = formatTimeIST(obj.markedAt);
+  return obj;
+};
 
 export const markAttendance = async (req, res, next) => {
   try {
@@ -17,10 +23,12 @@ export const markAttendance = async (req, res, next) => {
       });
     }
 
+    const markedAt = new Date();
     const attendance = await Attendance.create({
       studentId,
       date,
       time,
+      markedAt,
       subject,
       status,
       markedBy: req.user?._id,
@@ -31,7 +39,11 @@ export const markAttendance = async (req, res, next) => {
       'name rollNo branch image'
     );
 
-    res.status(201).json({ success: true, data: populated, message: 'Attendance marked' });
+    res.status(201).json({
+      success: true,
+      data: enrichAttendance(populated),
+      message: 'Attendance marked',
+    });
   } catch (err) {
     if (err.code === 11000) {
       return res.status(409).json({ success: false, message: 'Duplicate attendance' });
@@ -56,7 +68,11 @@ export const getAttendance = async (req, res, next) => {
       .populate('studentId', 'name rollNo branch semester image')
       .sort({ createdAt: -1 });
 
-    res.json({ success: true, count: records.length, data: records });
+    res.json({
+      success: true,
+      count: records.length,
+      data: records.map((r) => enrichAttendance(r)),
+    });
   } catch (err) {
     next(err);
   }

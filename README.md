@@ -53,13 +53,17 @@ npm install
 npm run dev
 ```
 
-### 4. Initialize Demo Users
+### 4. Admin login
 
-1. Open http://localhost:5173/login
-2. Click **Initialize Demo Users**
-3. Login:
-   - **Admin:** `admin@smartface.ai` / `admin123`
-   - **Teacher:** `teacher@smartface.ai` / `teacher123`
+Set in `backend/.env` (and Render environment):
+
+```env
+ADMIN_EMAIL=your-admin@email.com
+ADMIN_PASSWORD=your-secure-password
+ADMIN_NAME=Administrator
+```
+
+Restart the backend — the admin account is created automatically. Only registered admin/teacher users can sign in (no public registration).
 
 ### 5. Usage Flow
 
@@ -111,7 +115,6 @@ Set `FRONTEND_URL` on Render to your exact Vercel URL (no trailing slash). The b
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/auth/login` | Login |
-| POST | `/api/auth/seed` | Create demo users |
 | GET | `/api/dashboard/stats` | Dashboard analytics |
 | CRUD | `/api/students` | Student management |
 | POST | `/api/students/:id/face` | Register face descriptors |

@@ -1,6 +1,6 @@
 import Attendance from '../models/Attendance.js';
 import Student from '../models/Student.js';
-import { getToday, getWeekDates } from '../utils/dateHelpers.js';
+import { getToday, getWeekDates, formatTimeIST } from '../utils/dateHelpers.js';
 
 export const getDashboardStats = async (_req, res, next) => {
   try {
@@ -45,7 +45,11 @@ export const getDashboardStats = async (_req, res, next) => {
         absentToday: absentCount,
         attendancePercentage: percentage,
         weeklyAttendance: weeklyData,
-        recentAttendance,
+        recentAttendance: recentAttendance.map((a) => {
+          const o = a.toObject();
+          if (o.markedAt) o.time = formatTimeIST(o.markedAt);
+          return o;
+        }),
         subjectStats,
         insights: generateInsights(totalStudents, presentCount, percentage, registeredFaces),
       },

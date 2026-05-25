@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { Users, UserCheck, UserX, Percent } from 'lucide-react';
 import { toast } from 'sonner';
 import { getDashboardStats } from '@/services/dashboardService';
+import { formatTimeIST } from '@/lib/utils';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -81,7 +82,9 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs text-cyan-400">{a.time}</span>
+                  <span className="text-xs text-cyan-400">
+                    {a.time || formatTimeIST(a.markedAt || a.createdAt)}
+                  </span>
                 </div>
               ))}
             </div>

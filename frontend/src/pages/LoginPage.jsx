@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Shield, GraduationCap, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
-import { seedUsers } from '@/services/authService';
 import { LightBackground } from '@/components/effects/LightBackground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,28 +21,13 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password, role);
+      await login(email.trim(), password, role);
       toast.success('Welcome back!', { description: `Logged in as ${role}` });
       navigate('/dashboard');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Login failed');
+      toast.error(err.response?.data?.message || 'Invalid email or password');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSeed = async () => {
-    try {
-      const { data } = await seedUsers();
-      toast.success('Demo users created', {
-        description: `Admin: admin@smartface.ai / admin123`,
-      });
-      setEmail('admin@smartface.ai');
-      setPassword('admin123');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Seed failed — users may already exist');
-      setEmail('admin@smartface.ai');
-      setPassword('admin123');
     }
   };
 
@@ -59,13 +43,13 @@ export default function LoginPage() {
             </div>
           </Link>
           <h1 className="font-display text-2xl font-bold neon-text">SmartFace AI</h1>
-          <p className="text-white/40 text-sm mt-1">Secure Authentication Portal</p>
+          <p className="text-white/40 text-sm mt-1">Authorized access only</p>
         </div>
 
         <Card className="border-blue-500/20">
           <CardHeader>
             <CardTitle>Sign In</CardTitle>
-            <CardDescription>Access your attendance dashboard</CardDescription>
+            <CardDescription>Use your registered admin or teacher account</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-2 mb-6">
@@ -92,20 +76,34 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@smartface.ai" required className="mt-1.5" />
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@email.com"
+                  required
+                  autoComplete="email"
+                  className="mt-1.5"
+                />
               </div>
               <div>
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="mt-1.5" />
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                  className="mt-1.5"
+                />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Sign In'}
               </Button>
             </form>
-
-            <Button variant="ghost" className="w-full mt-3 text-xs text-white/40" onClick={handleSeed}>
-              Initialize Demo Users
-            </Button>
           </CardContent>
         </Card>
       </div>

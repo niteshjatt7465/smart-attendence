@@ -41,15 +41,18 @@ export const AttendanceScanner = memo(function AttendanceScanner({
       if (cooldownRef.current) return;
       cooldownRef.current = true;
       try {
-        await markAttendance({ studentId, subject });
+        const { data } = await markAttendance({ studentId, subject });
+        const markedTime = data.data?.time || data.data?.markedAt;
         setStatus('marked');
         setStudentName(name);
         setConfidence(conf);
         setRecentMarks((prev) => [
-          { name, time: new Date().toLocaleTimeString() },
+          { name, time: markedTime },
           ...prev.slice(0, 9),
         ]);
-        toast.success(`Attendance marked for ${name}`);
+        toast.success(`Attendance marked for ${name}`, {
+          description: markedTime ? `Time: ${markedTime}` : undefined,
+        });
         setTimeout(() => {
           setStatus('scanning');
           cooldownRef.current = false;

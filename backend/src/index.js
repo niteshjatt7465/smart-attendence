@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './config/db.js';
+import { ensureAdminUser } from './config/ensureAdmin.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
@@ -75,6 +76,7 @@ app.use(errorHandler);
 const start = async () => {
   try {
     await connectDB();
+    await ensureAdminUser();
     app.listen(PORT, () => {
       console.log(`SmartFace AI server running on port ${PORT}`);
       console.log(`CORS allowed: ${allowedOrigins.join(', ')}`);
