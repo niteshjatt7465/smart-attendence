@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "build": {
     "env": {
-      "VITE_API_URL": "https://smart-attendence-ng.onrender.com/api"
+      "VITE_API_URL": "https://smart-attendence-1-2onz.onrender.com/api"
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],

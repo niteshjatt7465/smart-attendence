@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Shield, GraduationCap, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,6 +16,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setEmail('');
+    setPassword('');
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -73,30 +78,37 @@ export default function LoginPage() {
               ))}
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="sf-login-email">Email</Label>
                 <Input
-                  id="email"
-                  type="email"
+                  id="sf-login-email"
+                  name="sf-login-email"
+                  type="text"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@email.com"
                   required
-                  autoComplete="email"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   className="mt-1.5"
                 />
               </div>
               <div>
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="sf-login-pass">Password</Label>
                 <Input
-                  id="password"
+                  id="sf-login-pass"
+                  name="sf-login-pass"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  autoComplete="current-password"
+                  autoComplete="new-password"
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute('readonly')}
                   className="mt-1.5"
                 />
               </div>
